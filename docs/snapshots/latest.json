@@ -1,0 +1,182 @@
+{
+  "schema_version": "9.5",
+  "timestamp": "2026-05-24T09:31:04.231513+00:00",
+  "project": "video_ml",
+  "cwd": "/home/inmoa/projects/video_ml",
+  "scan_start": "/home/inmoa/projects/video_ml",
+  "environment": {
+    "python": "3.12.3",
+    "os": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+  },
+  "summary": {
+    "files": 10,
+    "routes_static": 0,
+    "routes_dynamic": 0,
+    "py_errors": 0,
+    "init_missing": 0,
+    "duplicate_files": 0
+  },
+  "env_vars": {},
+  "dependency_graph": {
+    "orchestrator.py": [
+      "utils.bus.Bus",
+      "agents.segment",
+      "agents.caption",
+      "agents.style",
+      "utils.logger"
+    ],
+    "agents/segment.py": [
+      "utils.logger"
+    ],
+    "agents/caption.py": [
+      "utils.logger"
+    ],
+    "agents/style.py": [
+      "utils.logger"
+    ],
+    "agents/__init__.py": [],
+    "utils/bus.py": [],
+    "utils/logger.py": [
+      "datetime",
+      "os"
+    ],
+    "utils/__init__.py": []
+  },
+  "frontend": {},
+  "config_files": {},
+  "docs_summary": [],
+  "docker_info": [],
+  "ci_cd_info": [],
+  "files_static": [
+    {
+      "file": "orchestrator.py",
+      "checksum": "6234a694035d93c6db858cd4c5eb64cadbce820a5790037f341601d5a100116c",
+      "lines": 15,
+      "imports": [
+        "utils.bus.Bus",
+        "agents.segment",
+        "agents.caption",
+        "agents.style",
+        "utils.logger"
+      ],
+      "classes": [],
+      "functions": [
+        "main"
+      ],
+      "routes": []
+    },
+    {
+      "file": "agents/segment.py",
+      "checksum": "c6f4d14e311a822401657d13d3318748db0ba23407f113efc576f22b4c925cce",
+      "lines": 9,
+      "imports": [
+        "utils.logger"
+      ],
+      "classes": [],
+      "functions": [
+        "segment_video",
+        "register",
+        "handler"
+      ],
+      "routes": []
+    },
+    {
+      "file": "agents/caption.py",
+      "checksum": "3dbda4ced0b4c66512f4540326447a0b5f7a4c5e8780f84de00be4160692f1c6",
+      "lines": 9,
+      "imports": [
+        "utils.logger"
+      ],
+      "classes": [],
+      "functions": [
+        "generate_captions",
+        "register",
+        "handler"
+      ],
+      "routes": []
+    },
+    {
+      "file": "agents/style.py",
+      "checksum": "d30094f12368c22a3d211dee62257581e973788a57356ab922e30a7c067fd470",
+      "lines": 9,
+      "imports": [
+        "utils.logger"
+      ],
+      "classes": [],
+      "functions": [
+        "apply_style",
+        "register",
+        "handler"
+      ],
+      "routes": []
+    },
+    {
+      "file": "agents/__init__.py",
+      "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 0,
+      "imports": [],
+      "classes": [],
+      "functions": [],
+      "routes": []
+    },
+    {
+      "file": "utils/bus.py",
+      "checksum": "db3da697593f6b18006c7414782b440c6f48119199f53c94595debec1ecdf01f",
+      "lines": 9,
+      "imports": [],
+      "classes": [
+        {
+          "name": "Bus",
+          "inherits": ""
+        }
+      ],
+      "functions": [
+        "__init__",
+        "subscribe",
+        "emit"
+      ],
+      "routes": []
+    },
+    {
+      "file": "utils/logger.py",
+      "checksum": "53496e89eccda4bd0dcc5dd17943b42ca73b3a0b74a2a58d2c3f14d27da4297f",
+      "lines": 4,
+      "imports": [
+        "datetime",
+        "os"
+      ],
+      "classes": [],
+      "functions": [
+        "log"
+      ],
+      "routes": []
+    },
+    {
+      "file": "utils/__init__.py",
+      "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 0,
+      "imports": [],
+      "classes": [],
+      "functions": [],
+      "routes": []
+    },
+    {
+      "file": "docs/snapshots/latest.json",
+      "checksum": "7019543fbcc236067bc967e2c12313e2d2a0eedcc4e6d6b8f509b0acbec12d9e",
+      "lines": 170,
+      "preview": "{\n  \"schema_version\": \"9.5\",\n  \"timestamp\": \"2025-11-27T08:30:34.108589+00:00\",\n  \"project\": \"video_ml\",\n  \"cwd\": \"/home/inmoa/projects/video_ml\",\n  \"scan_start\": \"/home/inmoa/projects/video_ml\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"os\": \"Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with"
+    },
+    {
+      "file": "docs/snapshots/snapshot_2025-11-27T08-30-34Z.json",
+      "checksum": "7019543fbcc236067bc967e2c12313e2d2a0eedcc4e6d6b8f509b0acbec12d9e",
+      "lines": 170,
+      "preview": "{\n  \"schema_version\": \"9.5\",\n  \"timestamp\": \"2025-11-27T08:30:34.108589+00:00\",\n  \"project\": \"video_ml\",\n  \"cwd\": \"/home/inmoa/projects/video_ml\",\n  \"scan_start\": \"/home/inmoa/projects/video_ml\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"os\": \"Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with"
+    }
+  ],
+  "runtime_dynamic": {},
+  "integrity": {
+    "syntax_errors": [],
+    "missing_init": [],
+    "duplicates": []
+  }
+}

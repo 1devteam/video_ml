@@ -9,9 +9,9 @@ from core.style_bible import default_style_bible
 from utils import logger
 
 
-def generate_story_run(story_seed: str, scene_count: int = 5):
+def generate_story_run(story_seed: str, scene_count: int = 5, style_bible=None):
     engine = NarrativeEngine()
-    style_bible = default_style_bible()
+    style_bible = style_bible or default_style_bible()
 
     run = engine.generate_run(story_seed=story_seed, scene_count=scene_count)
     enrich_run_dialogue(run, style_bible)

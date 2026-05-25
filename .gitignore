@@ -9,3 +9,5 @@ data/projects/
 .pytest_cache/
 *.egg-info/
 exports/
+data/style_bibles/
+data/projects/profiles/

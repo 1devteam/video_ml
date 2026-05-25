@@ -14,6 +14,13 @@ from agents.pov import summarize_pov_state
 from core.style_bible import default_style_bible
 from core.persistence import load_run_history, load_manifest, list_manifest_files
 from core.proof_package import export_proof_package
+from core.project_profile import (
+    create_project_profile,
+    ensure_default_project_profile,
+    list_project_profiles,
+    load_style_bible,
+    save_style_bible,
+)
 
 
 DEFAULT_STORY_SEED = (
@@ -22,10 +29,18 @@ DEFAULT_STORY_SEED = (
 )
 
 
-def build_ui_state(story_seed: str = DEFAULT_STORY_SEED, scene_count: int = 5) -> dict[str, Any]:
+def build_ui_state(
+    story_seed: str = DEFAULT_STORY_SEED,
+    scene_count: int = 5,
+    style_bible=None,
+) -> dict[str, Any]:
     """Create a UI-safe story run payload without requiring Streamlit runtime."""
-    run, manifest_path = generate_story_run(story_seed=story_seed, scene_count=scene_count)
-    style_bible = default_style_bible()
+    style_bible = style_bible or default_style_bible()
+    run, manifest_path = generate_story_run(
+        story_seed=story_seed,
+        scene_count=scene_count,
+        style_bible=style_bible,
+    )
 
     return {
         "run": run,
@@ -51,14 +66,35 @@ def render_app() -> None:
     st.title("VIDEO_ML Dynamic Narrative Engine")
     st.caption("AI-native story flow control room — consequence, POV, emotion, dialogue, and shot prompts.")
 
+    ensure_default_project_profile()
+    profiles = list_project_profiles()
+    profile_names = [profile.name for profile in profiles]
+    selected_profile_name = profile_names[0] if profile_names else "Consequence Flow Proof"
+
     with st.sidebar:
+        st.header("Project Profile")
+        selected_profile_name = st.selectbox("Active project", profile_names, index=0)
+        selected_profile = next(profile for profile in profiles if profile.name == selected_profile_name)
+        active_style_bible = load_style_bible(selected_profile.style_bible_id)
+
+        st.caption(selected_profile.logline)
+
         st.header("Story Builder")
-        story_seed = st.text_area("Story seed", value=DEFAULT_STORY_SEED, height=150)
-        scene_count = st.slider("Scene count", min_value=1, max_value=12, value=5)
+        story_seed = st.text_area("Story seed", value=selected_profile.story_seed, height=150)
+        scene_count = st.slider(
+            "Scene count",
+            min_value=1,
+            max_value=12,
+            value=selected_profile.default_scene_count,
+        )
         generate = st.button("Generate Story Run", type="primary")
 
     if "ui_state" not in st.session_state or generate:
-        st.session_state["ui_state"] = build_ui_state(story_seed=story_seed, scene_count=scene_count)
+        st.session_state["ui_state"] = build_ui_state(
+            story_seed=story_seed,
+            scene_count=scene_count,
+            style_bible=active_style_bible,
+        )
 
     state = st.session_state["ui_state"]
     run = state["run"]
@@ -82,6 +118,7 @@ def render_app() -> None:
         tab_scenes,
         tab_style,
         tab_history,
+        tab_project,
         tab_export,
         tab_manifest,
     ) = st.tabs(
@@ -92,6 +129,7 @@ def render_app() -> None:
             "Scene Cards",
             "Style Bible",
             "Run History",
+            "Project Profiles",
             "Proof Export",
             "Manifest",
         ]
@@ -193,6 +231,66 @@ def render_app() -> None:
                 except Exception as exc:  # pragma: no cover - UI guard
                     st.error(f"Failed to load manifest: {exc}")
 
+
+
+
+    with tab_project:
+        st.markdown("### Project Profiles")
+        st.write("Create reusable project identities with their own story seed and style bible.")
+
+        with st.form("create_project_profile"):
+            new_name = st.text_input("Project name", value="New Consequence Story")
+            new_logline = st.text_area(
+                "Logline",
+                value="A dynamic story where consequence determines who the audience follows.",
+            )
+            new_story_seed = st.text_area(
+                "Default story seed",
+                value=DEFAULT_STORY_SEED,
+            )
+            new_scene_count = st.slider("Default scene count", min_value=1, max_value=12, value=5)
+            submitted = st.form_submit_button("Save Project Profile")
+
+        if submitted:
+            try:
+                profile = create_project_profile(
+                    name=new_name,
+                    logline=new_logline,
+                    story_seed=new_story_seed,
+                    style_bible=style_bible,
+                    default_scene_count=new_scene_count,
+                )
+                st.success(f"Saved project profile: {profile.name}")
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to save project profile: {exc}")
+
+        st.markdown("### Editable Style Bible JSON")
+        style_payload = st.text_area(
+            "Current style bible",
+            value=json.dumps(style_bible.to_dict(), indent=2),
+            height=400,
+        )
+
+        if st.button("Save Style Bible Changes"):
+            try:
+                payload = json.loads(style_payload)
+                updated_style = default_style_bible().__class__(
+                    title=payload["title"],
+                    genre_blend=payload["genre_blend"],
+                    tone=payload["tone"],
+                    visual_style=payload["visual_style"],
+                    camera_language=payload["camera_language"],
+                    lighting=payload["lighting"],
+                    color_palette=list(payload.get("color_palette", [])),
+                    pacing_rules=list(payload.get("pacing_rules", [])),
+                    dialogue_rules=list(payload.get("dialogue_rules", [])),
+                    sound_design=payload["sound_design"],
+                    negative_style_rules=list(payload.get("negative_style_rules", [])),
+                )
+                save_style_bible(selected_profile.style_bible_id, updated_style)
+                st.success("Style bible saved. Generate a new run to apply changes.")
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to save style bible: {exc}")
 
 
     with tab_export:

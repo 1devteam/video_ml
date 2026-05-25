@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from core.project_profile import ensure_default_project_profile
 from ui.app import DEFAULT_STORY_SEED, build_ui_state
 
 
 def test_ui_state_builds_story_run_contract():
+    ensure_default_project_profile()
     state = build_ui_state(DEFAULT_STORY_SEED, scene_count=5)
 
     assert "run" in state

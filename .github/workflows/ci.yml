@@ -1,0 +1,41 @@
+name: VIDEO_ML CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install package
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Compile Python files
+        run: python -m compileall .
+
+      - name: Run local quality gate
+        run: python scripts/quality_gate.py --skip-git-clean-check
+
+      - name: Verify generated artifacts are ignored or cleaned
+        run: |
+          rm -rf data/projects data/style_bibles .pytest_cache video_ml.egg-info exports outputs/demo
+          git status --short
+          test -z "$(git status --short)"

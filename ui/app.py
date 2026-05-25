@@ -12,6 +12,7 @@ except ModuleNotFoundError:  # pragma: no cover - tested as import fallback only
 from agents.story import generate_story_run
 from agents.pov import summarize_pov_state
 from core.style_bible import default_style_bible
+from core.persistence import load_run_history, load_manifest, list_manifest_files
 
 
 DEFAULT_STORY_SEED = (
@@ -73,13 +74,22 @@ def render_app() -> None:
 
     st.info(f"Manifest exported to: `{manifest_path}`")
 
-    tab_overview, tab_characters, tab_shifts, tab_scenes, tab_style, tab_manifest = st.tabs(
+    (
+        tab_overview,
+        tab_characters,
+        tab_shifts,
+        tab_scenes,
+        tab_style,
+        tab_history,
+        tab_manifest,
+    ) = st.tabs(
         [
             "Overview",
             "Character Pressure",
             "POV Shift Map",
             "Scene Cards",
             "Style Bible",
+            "Run History",
             "Manifest",
         ]
     )
@@ -147,6 +157,39 @@ def render_app() -> None:
     with tab_style:
         st.markdown("### Style Bible")
         st.json(style_bible.to_dict())
+
+
+    with tab_history:
+        st.markdown("### Run History")
+        history = load_run_history()
+        manifest_files = list_manifest_files()
+
+        if not history:
+            st.warning("No saved run history yet. Generate a story run to create history.")
+        else:
+            for entry in history:
+                with st.container(border=True):
+                    st.markdown(f"#### {entry.run_id}")
+                    st.write(f"**Created:** {entry.created_at}")
+                    st.write(f"**Scenes:** {entry.scene_count}")
+                    st.write(f"**POV shifts:** {entry.pov_shift_count}")
+                    st.write(f"**Manifest:** `{entry.manifest_path}`")
+                    st.caption(entry.story_seed)
+
+        st.markdown("### Manifest Files")
+        if not manifest_files:
+            st.info("No manifest files found.")
+        else:
+            selected_manifest = st.selectbox(
+                "Inspect saved manifest",
+                options=[str(path) for path in manifest_files],
+            )
+            if selected_manifest:
+                try:
+                    st.json(load_manifest(selected_manifest))
+                except Exception as exc:  # pragma: no cover - UI guard
+                    st.error(f"Failed to load manifest: {exc}")
+
 
     with tab_manifest:
         st.markdown("### Manifest Viewer")

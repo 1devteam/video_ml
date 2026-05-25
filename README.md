@@ -41,3 +41,12 @@ Grades:
 - `needs-review`
 - `rough-proof`
 - `not-ready`
+
+
+## ZIP Archive Export
+
+Phase 11 adds shareable ZIP archive export.
+
+Any generated proof package or platform package directory can be compressed into a `.zip` file for transfer, review, pitching, or storage.
+
+The archive exporter preserves package-relative paths and avoids committing generated archives to git.

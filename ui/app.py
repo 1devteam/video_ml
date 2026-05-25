@@ -17,6 +17,7 @@ from core.proof_package import export_proof_package
 from core.platform_package import export_platform_package
 from core.thumbnail import export_thumbnail_from_plan
 from core.readiness_score import score_manifest_readiness, score_platform_package_readiness, write_readiness_report
+from core.archive_export import export_directory_zip
 from core.project_profile import (
     create_project_profile,
     ensure_default_project_profile,
@@ -125,6 +126,7 @@ def render_app() -> None:
         tab_export,
         tab_platform,
         tab_readiness,
+        tab_archive,
         tab_manifest,
     ) = st.tabs(
         [
@@ -138,6 +140,7 @@ def render_app() -> None:
             "Proof Export",
             "Platform Package",
             "Readiness",
+            "Archive",
             "Manifest",
         ]
     )
@@ -387,6 +390,30 @@ def render_app() -> None:
                 st.json(platform_report.to_dict())
             except Exception as exc:  # pragma: no cover - UI guard
                 st.error(f"Failed to score platform package: {exc}")
+
+
+
+    with tab_archive:
+        st.markdown("### ZIP Archive Export")
+        st.write("Create a shareable ZIP from the current proof package or platform package.")
+
+        if st.button("Export Proof Package ZIP"):
+            try:
+                package = export_proof_package(manifest_path)
+                archive = export_directory_zip(package.output_dir)
+                st.success(f"Proof ZIP exported to: `{archive.archive_path}`")
+                st.json(archive.to_dict())
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to export proof ZIP: {exc}")
+
+        if st.button("Export Platform Package ZIP"):
+            try:
+                package = export_platform_package(manifest_path, platform="YouTube")
+                archive = export_directory_zip(package.output_dir)
+                st.success(f"Platform ZIP exported to: `{archive.archive_path}`")
+                st.json(archive.to_dict())
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to export platform ZIP: {exc}")
 
 
     with tab_manifest:

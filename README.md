@@ -4,7 +4,7 @@
 
 ## Current Phase
 
-Phase 1: internal contract and terminal-based story run.
+Phase 3: Streamlit UI control room on top of the internal narrative engine.
 
 ## Core Contract
 

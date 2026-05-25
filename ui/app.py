@@ -13,6 +13,7 @@ from agents.story import generate_story_run
 from agents.pov import summarize_pov_state
 from core.style_bible import default_style_bible
 from core.persistence import load_run_history, load_manifest, list_manifest_files
+from core.proof_package import export_proof_package
 
 
 DEFAULT_STORY_SEED = (
@@ -81,6 +82,7 @@ def render_app() -> None:
         tab_scenes,
         tab_style,
         tab_history,
+        tab_export,
         tab_manifest,
     ) = st.tabs(
         [
@@ -90,6 +92,7 @@ def render_app() -> None:
             "Scene Cards",
             "Style Bible",
             "Run History",
+            "Proof Export",
             "Manifest",
         ]
     )
@@ -189,6 +192,23 @@ def render_app() -> None:
                     st.json(load_manifest(selected_manifest))
                 except Exception as exc:  # pragma: no cover - UI guard
                     st.error(f"Failed to load manifest: {exc}")
+
+
+
+    with tab_export:
+        st.markdown("### Proof Package Export")
+        st.write(
+            "Export a shareable proof package containing the story brief, POV map, scene cards, "
+            "dialogue sheet, shot prompt sheet, style bible, and manifest."
+        )
+
+        if st.button("Export Current Run Proof Package"):
+            try:
+                package = export_proof_package(manifest_path)
+                st.success(f"Proof package exported to: `{package.output_dir}`")
+                st.json(package.to_dict())
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to export proof package: {exc}")
 
 
     with tab_manifest:

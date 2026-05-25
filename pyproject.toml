@@ -1,0 +1,15 @@
+[project]
+name = "video-ml"
+version = "0.1.0"
+description = "Dynamic narrative engine for AI-assisted story and video production."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

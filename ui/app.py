@@ -15,6 +15,7 @@ from core.style_bible import default_style_bible
 from core.persistence import load_run_history, load_manifest, list_manifest_files
 from core.proof_package import export_proof_package
 from core.platform_package import export_platform_package
+from core.thumbnail import export_thumbnail_from_plan
 from core.project_profile import (
     create_project_profile,
     ensure_default_project_profile,
@@ -329,6 +330,20 @@ def render_app() -> None:
                 st.json(package.to_dict())
             except Exception as exc:  # pragma: no cover - UI guard
                 st.error(f"Failed to export platform package: {exc}")
+
+
+        st.markdown("### Thumbnail Cover")
+        st.write("Generate a 1280×720 PNG cover from the platform thumbnail plan.")
+
+        if st.button("Generate Thumbnail Cover From Current Platform Package"):
+            try:
+                package = export_platform_package(manifest_path, platform=platform_name)
+                thumbnail_plan = package.output_dir / "thumbnail_plan.json"
+                thumbnail = export_thumbnail_from_plan(thumbnail_plan)
+                st.success(f"Thumbnail exported to: `{thumbnail.output_path}`")
+                st.image(str(thumbnail.output_path), caption="Generated thumbnail cover")
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to generate thumbnail: {exc}")
 
 
     with tab_manifest:

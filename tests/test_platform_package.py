@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from PIL import Image
 
 from agents.dialogue import enrich_run_dialogue
 from agents.shot_prompt import enrich_run_shot_prompts
@@ -48,6 +49,7 @@ def test_platform_package_creates_distribution_files(tmp_path):
         "description.md",
         "tags.json",
         "thumbnail_plan.json",
+        "thumbnail_cover.png",
         "shorts_cut_plan.json",
         "publish_checklist.md",
         "platform_package.json",
@@ -60,7 +62,11 @@ def test_platform_package_creates_distribution_files(tmp_path):
 
     for path in package.files:
         assert path.exists()
-        assert path.read_text(encoding="utf-8").strip()
+        if path.suffix != ".png":
+            assert path.read_text(encoding="utf-8").strip()
+
+    thumbnail_image = Image.open(package.output_dir / "thumbnail_cover.png")
+    assert thumbnail_image.size == (1280, 720)
 
 
 def test_platform_package_builders_use_manifest_context(tmp_path):

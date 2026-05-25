@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from core.persistence import load_manifest
+from core.thumbnail import export_thumbnail_from_plan
 
 
 @dataclass(frozen=True)
@@ -37,11 +38,15 @@ def export_platform_package(
     output_dir = Path(output_root) / run_id / safe_platform
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    thumbnail_plan_path = _write_thumbnail_plan(payload, output_dir)
+    thumbnail_export = export_thumbnail_from_plan(thumbnail_plan_path)
+
     files = [
         _write_title_variants(payload, output_dir),
         _write_description(payload, output_dir),
         _write_tags(payload, output_dir),
-        _write_thumbnail_plan(payload, output_dir),
+        thumbnail_plan_path,
+        thumbnail_export.output_path,
         _write_shorts_cut_plan(payload, output_dir),
         _write_publish_checklist(payload, output_dir),
         _write_platform_summary(payload, output_dir, safe_platform),

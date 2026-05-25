@@ -4,7 +4,7 @@
 
 ## Current Phase
 
-Phase 3: Streamlit UI control room on top of the internal narrative engine.
+Phase 7: LLM adapter boundary and offline mock generation mode.
 
 ## Core Contract
 
@@ -13,3 +13,5 @@ Input:
 ```text
 story_seed
 scene_count
+project_profile
+style_bible

@@ -15,3 +15,29 @@ story_seed
 scene_count
 project_profile
 style_bible
+
+
+## Readiness Scoring
+
+Phase 10 adds a readiness scoring loop for manifests and platform packages.
+
+The readiness report scores:
+
+- scene completeness
+- POV shift clarity
+- dialogue completeness
+- shot prompt completeness
+- style bible presence
+- consequence continuity
+- platform package file completeness
+- title variants
+- thumbnail presence
+- shorts cut plan
+- publish checklist
+
+Grades:
+
+- `pitch-ready`
+- `needs-review`
+- `rough-proof`
+- `not-ready`

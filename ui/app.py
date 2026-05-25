@@ -16,6 +16,7 @@ from core.persistence import load_run_history, load_manifest, list_manifest_file
 from core.proof_package import export_proof_package
 from core.platform_package import export_platform_package
 from core.thumbnail import export_thumbnail_from_plan
+from core.readiness_score import score_manifest_readiness, score_platform_package_readiness, write_readiness_report
 from core.project_profile import (
     create_project_profile,
     ensure_default_project_profile,
@@ -123,6 +124,7 @@ def render_app() -> None:
         tab_project,
         tab_export,
         tab_platform,
+        tab_readiness,
         tab_manifest,
     ) = st.tabs(
         [
@@ -135,6 +137,7 @@ def render_app() -> None:
             "Project Profiles",
             "Proof Export",
             "Platform Package",
+            "Readiness",
             "Manifest",
         ]
     )
@@ -344,6 +347,46 @@ def render_app() -> None:
                 st.image(str(thumbnail.output_path), caption="Generated thumbnail cover")
             except Exception as exc:  # pragma: no cover - UI guard
                 st.error(f"Failed to generate thumbnail: {exc}")
+
+
+
+    with tab_readiness:
+        st.markdown("### Readiness Scoring")
+        st.write(
+            "Score the current run for pitch readiness across POV clarity, scene completeness, "
+            "dialogue, shot prompts, style bible, platform files, and thumbnail assets."
+        )
+
+        manifest_report = score_manifest_readiness(manifest_path)
+        st.metric("Manifest readiness", f"{manifest_report.percent:.2f}%", manifest_report.grade)
+        st.json(manifest_report.to_dict())
+
+        if st.button("Export Readiness Report"):
+            try:
+                report_path = write_readiness_report(
+                    manifest_report,
+                    Path(manifest_path).with_name("readiness_report.json"),
+                )
+                st.success(f"Readiness report exported to: `{report_path}`")
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to export readiness report: {exc}")
+
+        st.markdown("### Platform Package Readiness")
+        if st.button("Score Current Platform Package"):
+            try:
+                package = export_platform_package(manifest_path, platform="YouTube")
+                platform_report = score_platform_package_readiness(
+                    package.output_dir,
+                    manifest_path=manifest_path,
+                )
+                st.metric(
+                    "Platform readiness",
+                    f"{platform_report.percent:.2f}%",
+                    platform_report.grade,
+                )
+                st.json(platform_report.to_dict())
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to score platform package: {exc}")
 
 
     with tab_manifest:

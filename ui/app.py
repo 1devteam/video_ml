@@ -14,6 +14,7 @@ from agents.pov import summarize_pov_state
 from core.style_bible import default_style_bible
 from core.persistence import load_run_history, load_manifest, list_manifest_files
 from core.proof_package import export_proof_package
+from core.platform_package import export_platform_package
 from core.project_profile import (
     create_project_profile,
     ensure_default_project_profile,
@@ -120,6 +121,7 @@ def render_app() -> None:
         tab_history,
         tab_project,
         tab_export,
+        tab_platform,
         tab_manifest,
     ) = st.tabs(
         [
@@ -131,6 +133,7 @@ def render_app() -> None:
             "Run History",
             "Project Profiles",
             "Proof Export",
+            "Platform Package",
             "Manifest",
         ]
     )
@@ -307,6 +310,25 @@ def render_app() -> None:
                 st.json(package.to_dict())
             except Exception as exc:  # pragma: no cover - UI guard
                 st.error(f"Failed to export proof package: {exc}")
+
+
+
+    with tab_platform:
+        st.markdown("### Platform Package Export")
+        st.write(
+            "Create a distribution-ready package with title variants, description, tags, "
+            "thumbnail plan, shorts cut plan, and publish checklist."
+        )
+
+        platform_name = st.text_input("Platform", value="YouTube")
+
+        if st.button("Export Platform Package"):
+            try:
+                package = export_platform_package(manifest_path, platform=platform_name)
+                st.success(f"Platform package exported to: `{package.output_dir}`")
+                st.json(package.to_dict())
+            except Exception as exc:  # pragma: no cover - UI guard
+                st.error(f"Failed to export platform package: {exc}")
 
 
     with tab_manifest:
